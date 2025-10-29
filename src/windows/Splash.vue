@@ -32,6 +32,9 @@ const cardRefs = ref([]);
 /* onMouted hook */
 
 onMounted(() => {
+
+  console.log("开始加载")
+
   const boardStyle = getComputedStyle(board.value);
   const relativeWidth = parseInt(boardStyle.getPropertyValue('--max-board-width'));
 
@@ -191,12 +194,11 @@ onMounted(() => {
 })
 
 async function handleCreateWindow() {
-  console.log("Creating Window...");
 
   await invoke("create_window", {
     opts: {
       label: "MEKs-Embedded-Kommand",
-      resizable: true,
+      resizable: false,
       height: 720,
       width: 1280,
       decorations: false,

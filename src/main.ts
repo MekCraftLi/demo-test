@@ -1,6 +1,6 @@
 import {createApp} from "vue";
 import "vue-virtual-scroller/dist/vue-virtual-scroller.css";
-import VirtualScroller from "vue-virtual-scroller";
+import "@/assets/font/font.css"
 
 import App from "./App.vue";
 
@@ -9,5 +9,4 @@ import router from './router';
 
 const app = createApp(App)
 app.use(router)
-app.use(VirtualScroller)
 app.mount("#app");

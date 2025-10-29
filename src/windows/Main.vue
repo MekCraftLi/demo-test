@@ -17,13 +17,20 @@ const navFold = ref<boolean>(true);
 const navLeft = ref<string>("-20%");
 function toggleNav() {
   navFold.value = !navFold.value;
-  navLeft.value = navFold.value? "-50px": "50px";
+  console.log(navFold.value);
+  navLeft.value = navFold.value ? "-50px": "50px";
 }
 
+
+/**
+ * 添加功能的时候，在列表中添加新的元素项即可
+ */
 const options: OptItem[] = [
   {index: 0, url: 'serial', name: "通讯信息显示", width: 110},
-  {index: 1, url: 'explorer', name: "Flash资源管理", width: 115},
-  {index: 2, url: 'retrans', name: "消息转发", width: 80}
+  {index: 1, url: 'explorer/Home', name: "Flash资源管理", width: 115},
+  {index: 2, url: 'retrans', name: "消息转发", width: 80},
+  {index: 3, url: 'terminal', name: "MekShell", width: 80},
+  {index: 4, url: 'xterm', name: "XTerminal", width: 85},
 ]
 
 
@@ -33,12 +40,6 @@ const options: OptItem[] = [
 function onNavSelect(selectedIndex: number) {
   router.replace({path:'/Main/' + options[selectedIndex].url})
 }
-
-
-
-
-
-
 
 </script>
 
@@ -52,7 +53,7 @@ function onNavSelect(selectedIndex: number) {
   </div>
 
 <!--  <SerialTran style="position: absolute; z-index: 1"/>-->
-  <RouterView style="height: 100%; width: 100%; position: absolute; z-index: 1"/>
+  <RouterView style="height: 100%; width: 100%; position: absolute;"/>
   <div class="nav-box">
     <div class="unfold" @click="toggleNav">
 

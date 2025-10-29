@@ -15,11 +15,6 @@ function interpolateColor(c1: number[], c2: number[], t: number): number[] {
     c1[2] + (c2[2] - c1[2]) * t   // B
   ];
 }
-
-
-/* 路径节点类 */
-import {nextTick, ref} from "vue";
-
 interface PathNode {
   name: string;
   fullPath: string;
@@ -32,8 +27,11 @@ interface PathNode {
   lastERGB: number[];
 }
 
+/* 路径节点类 */
+import {nextTick, ref} from "vue";
+
 const paths = ref<PathNode[]>([{
-  name: "^Flash^",
+  name: "主页",
   fullPath: "Flash:/",
   level: 0,
   sRGB: startRGB,
@@ -44,7 +42,7 @@ const paths = ref<PathNode[]>([{
 
 /* 路径栏节点参数 */
 const nodeHeight = ref<number>(30);
-const nodeWidth = ref<number>(100);
+const nodeWidth = ref<number>(150);
 const nodesPointer = ref<number>(0)
 
 
@@ -55,6 +53,19 @@ let tweenRemoveUnder = null;
 let tweenRemoveAbove = null;
 
 
+/* 清空路径栏 */
+function clearPathNode() {
+  paths.value = [{
+    name: "主页",
+    fullPath: ">",
+    level: 0,
+    sRGB: startRGB,
+    eRGB: endRGB,
+    lastERGB: endRGB,
+    lastSRGB: startRGB,
+  }]
+}
+
 
 /* 路径栏添加节点 */
 
@@ -62,6 +73,7 @@ function addPathNode(name: string) {
   if(paths.value.length > 5) {
     return;
   }
+
   nodesPointer.value += 1;
 
   if(tweenAddUnder) {
@@ -92,7 +104,7 @@ function addPathNode(name: string) {
   if (paths.value.length > 0) {
     let newNode: PathNode = {
       name: name,
-      fullPath: paths.value.at(-1)?.fullPath + name + "/",
+      fullPath: name == "Flash" ? "Flash:/" : (paths.value.at(-1)?.fullPath + name + "/"),
       sRGB: interpolateColor(startRGB, endRGB, paths.value.length / (paths.value.length + 1)),
       eRGB: endRGB,
       lastERGB: paths.value.at(-1).lastERGB,
@@ -108,7 +120,6 @@ function addPathNode(name: string) {
   nextTick(() => {
     const el =  document.getElementById(`color-animate-above-${paths.value.length - 1}`) as unknown as SVGAnimateElement | null;
     const el2 =  document.getElementById(`color-animate-above-${paths.value.length - 1}-2`) as unknown as SVGAnimateElement | null;
-    console.log(el, el2)
     el?.beginElement();
     el2?.beginElement();
 
@@ -225,32 +236,11 @@ function deletePathNode() {
       });
 
 }
-
-
-const inputText = ref<string>("");
+defineExpose({ addPathNode, deletePathNode, clearPathNode });
 </script>
 
 <template>
   <div class="root">
-
-    <input v-model="inputText" type="text"
-           style="position: absolute; width:300px; height: 50px; top:20%; left: 20%; background: #eeeeee"/>
-    <button style="position: absolute; width: 100px; height: 50px; top: 40%; left: 20%; background-color: rgb(90, 90, 90);"
-            @click="addPathNode(inputText)"></button>
-    <button style="position: absolute; width: 100px; height: 50px; top: 40%; left: 40%; background-color: #888;"
-            @click="deletePathNode"></button>
-
-    <svg>
-      <defs>
-        <filter id="backdropBlur" x="0" y="0" width="100%" height="100%">
-          <feFlood flood-color="rgba(255,255,255,0)" result="transparent"/>
-          <feComposite in="SourceGraphic" in2="BackgroundImage" operator="over"/>
-          <feGaussianBlur stdDeviation="10" result="blurred"/>
-          <feBlend in="SourceGraphic" in2="blurred" mode="normal"/>
-        </filter>
-      </defs>
-    </svg>
-
 
     <div class="path-bar"  :style="`height: ${nodeHeight}px; --margin-left: ${-nodeWidth / 3 + 5}px;`">
 
@@ -406,7 +396,7 @@ const inputText = ref<string>("");
     height: 50%;
     width: 98%;
     border-radius: 9999px;
-    background-color: #03346E;
+    background-color: #ffffff;
     box-shadow: 2px 2px 4px #7695FF;
     opacity: 0.5;
     z-index: 3;
@@ -441,8 +431,6 @@ const inputText = ref<string>("");
           overflow: hidden;
         }
       }
-
-
     }
 
     .node-box-under {

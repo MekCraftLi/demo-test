@@ -41,6 +41,8 @@ export interface OptItem {
 }
 
 
+
+/* 传参接口 */
 const props = defineProps<{
   navItems: OptItem[],
 }>()
@@ -292,7 +294,7 @@ function changeSelected(index: number) {
 
       @font-face {
         font-family: "MapleMonoNFCNThin";
-        src: url("../assets/font/MapleMono-NF-CN-Thin.ttf") format("ttf");
+        src: url("@/assets/font/MapleMono-NF-CN-Thin.ttf") format("ttf");
         font-weight: normal;
         font-style: normal;
       }

@@ -156,7 +156,7 @@ background: #ccc;"
   position: absolute;
   width: 100%;
   height: 100%;
-  z-index: -2;
+  z-index: 1;
 }
 
 .scroller {

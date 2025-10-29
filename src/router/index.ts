@@ -6,6 +6,12 @@ import Main from '@/windows/Main.vue'
 import SerialTran from '@/components/SerialTran.vue'
 import Explorer from "@/components/views/ExplorerView/index.vue"
 import Retrans from "@/components/Retrans.vue";
+import MekShell from "@/components/views/ShellView/MekShell.vue"
+import XTerm from "@/components/views/ShellView/XTerm.vue"
+
+import Home from "@/components/views/ExplorerView/Home.vue"
+import Files from "@/components/views/ExplorerView/Files.vue"
+
 
 const index = createRouter({
     history: createWebHistory(),
@@ -25,11 +31,29 @@ const index = createRouter({
                 },
                 {
                     path: 'explorer',
-                    component: Explorer
+                    component: Explorer,
+                    children: [
+                        {
+                            path: 'Home',
+                            component: Home,
+                        },
+                        {
+                            path: 'Files',
+                            component: Files,
+                        }
+                    ]
                 },
                 {
                     path: 'retrans',
                     component: Retrans
+                },
+                {
+                    path: 'terminal',
+                    component: MekShell
+                },
+                {
+                    path: 'xterm',
+                    component: XTerm
                 }
             ]
         }

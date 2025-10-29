@@ -78,14 +78,14 @@ pub fn start_serial_simulation(
 
 #[command]
 pub async fn start_receive_comm(
-    app: AppHandle,
+    _app: AppHandle,
     on_event: Channel<SerialPacket>,
-    label: String,
+    _label: String,
     state: tauri::State<'_, Mutex<Option<TaskState>>>,
 ) -> Result<(), String> {
 
     {
-        let mut guard = state.lock().await;
+        let guard = state.lock().await;
 
         // 检查是否已有任务
         if let Some(task) = &*guard {
@@ -125,7 +125,7 @@ pub async fn start_receive_comm(
                         *guard = Some(TaskState{running});
                     }
 
-                    let async_state = state.clone();
+                    let _async_state = state.clone();
 
                     tokio::spawn(async move {
 
@@ -165,12 +165,8 @@ pub async fn start_receive_comm(
                                 }
                             }
                         }
-
                         println!("接收线程停止");
-
                     });
-
-
                 }
             }
         }
@@ -183,7 +179,7 @@ pub async fn start_receive_comm(
 
 #[command]
 pub async fn stop_receive_comm(
-    app: AppHandle,
+    _app: AppHandle,
     state: tauri::State<'_, Mutex<Option<TaskState>>>,
 ) -> Result<(), String> {
 
