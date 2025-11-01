@@ -1,6 +1,11 @@
 //! # 全局共享变量
 
 use std::sync::{Arc, Mutex, MutexGuard, OnceLock};
+use tauri::AppHandle;
+// 全局应用句柄
+
+static GLOBAL_APP_HANDLE: OnceLock<Arc<AppHandle>> = OnceLock::new();
+
 /*--- 串口通信 ---*/
 
 // 全局数据帧生成与接收管理
@@ -31,13 +36,18 @@ pub struct DeviceState {
     pub handshake_done: bool,
 }
 
-
-pub fn global_device_state() -> Result<MutexGuard< 'static, DeviceState >, ()> {
+pub fn global_device_state() -> &'static Arc<Mutex<DeviceState>> {
     static GLOBAL_DEVICE_ONLINE: OnceLock<Arc<Mutex<DeviceState>>> = OnceLock::new();
 
-    let d_guard = GLOBAL_DEVICE_ONLINE.get_or_init(|| Arc::new(Mutex::new(DeviceState::default())));
-    match d_guard.lock() {
-        Ok(guard) => Ok(guard),
-        Err(_) => Err(()),
-    }
+    GLOBAL_DEVICE_ONLINE.get_or_init(|| Arc::new(Mutex::new(DeviceState::default())))
+
+}
+
+
+pub fn global_app_handle() -> Option<&'static Arc<AppHandle>> {
+    GLOBAL_APP_HANDLE.get()
+}
+
+pub fn global_app_handle_set(app_handle: &AppHandle) -> Result< (), Arc<AppHandle >>  {
+    GLOBAL_APP_HANDLE.set(Arc::new(app_handle.clone()))
 }

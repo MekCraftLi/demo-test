@@ -1,6 +1,53 @@
-use serde::{Serialize, Deserialize};
-use std::fs;
-use std::path::{Path, PathBuf};
+use crate::driver::cmd::list::{ListProtocol, ListReq, ListResp, ResourceType};
+use crate::driver::cmd::{list, SubProtocol};
+use crate::driver::serial_iocp::SerialDriver;
+use crate::globals::{global_app_handle, global_frame_manager};
+use serde::{Deserialize, Serialize};
+use std::sync::{Mutex};
+use tauri::{Emitter};
+use tokio::sync::oneshot;
+
+#[derive(Serialize, Deserialize)]
+pub struct ResourceItem {
+    name: String,
+    path: String,
+    r#type: String,
+    size: usize,
+    modified: Option<u64>,
+}
+
+impl From<ListResp> for ResourceItem {
+    fn from(list: ListResp) -> Self {
+        ResourceItem {
+            name: list.name.clone(),
+            path: list.name.clone(),
+            r#type: match list.f_type.clone() {
+                ResourceType::None => "None".to_string(),
+                ResourceType::File => "File".to_string(),
+                ResourceType::Directory => "Directory".to_string(),
+            },
+            size: list.size,
+            modified: None,
+        }
+    }
+}
+
+#[derive(Default)]
+pub struct PendingResponse {
+    list_sender: Option<oneshot::Sender<Vec<list::ListResp>>>,
+}
+
+pub fn notify_device_connected() {
+    if let Some(app_handle) = global_app_handle() {
+        let _ = app_handle.emit_to("MEKs-Embedded-Kommand", "device_event", 1);
+    }
+}
+
+pub fn notify_device_disconnected() {
+    if let Some(app_handle) = global_app_handle() {
+        let _ = app_handle.emit_to("MEKs-Embedded-Kommand", "device_event", 2);
+    }
+}
 
 #[derive(Serialize, Deserialize, Clone)]
 #[serde(tag = "type")]
@@ -15,99 +62,58 @@ pub enum FileSystemNode {
     },
 }
 
+fn normalize_path(path: &str) -> String {
+    let parts: Vec<&str> = path
+        .split(|c| c == '/' || c == '\\') // 支持两种分隔符
+        .filter(|s| !s.is_empty()) // 过滤掉空项
+        .collect();
 
-fn flash_root() -> PathBuf {
-    let path = PathBuf::from("C:/mock_flash");
-    if !path.exists() {
-        fs::create_dir_all(&path).unwrap();
-    }
-    path
+    // 拼接为标准形式
+    let mut normalized = String::new();
+    normalized.push('/'); // 以 '/' 开头
+    normalized.push_str(&parts.join("/"));
+    normalized
 }
 
-fn build_tree(path: &Path) -> FileSystemNode {
-    if !path.exists() {
-        println!("[Error] Path does not exist: {:?}", path);
-        return FileSystemNode::Directory {
-            name: "empty".into(),
-            items: vec![],
+#[tauri::command]
+pub async fn list_resources(path: String) -> Result<Vec<ResourceItem>, String> {
+    use std::sync::Arc;
+    use tokio::sync::oneshot;
+    use tokio::time::{timeout, Duration};
+
+    let (tx, rx) = oneshot::channel::<Vec<ListResp>>(); // ✅ 外部先创建通道
+
+    let frame_container = <ListProtocol as SubProtocol>::instance();
+    {
+        let mut frame_guard = frame_container.lock().map_err(|_| "帧锁定失败")?;
+
+        frame_guard.payload = ListReq {
+            path: normalize_path(path.as_str()),
         };
+
+        // ✅ 在回调中使用 tx.clone()
+
+        let tx = Arc::new(Mutex::new(Some(tx)));
+        frame_guard.callback_registry({
+            let tx = tx.clone();
+            Arc::new(move |frames: Vec<ListResp>| {
+                if let Ok(mut tx) = tx.lock() {
+                    if let Some(sender) = tx.take() {
+                        let _ = sender.send(frames);
+                    }
+                }
+            })
+        });
+
+        // ✅ 发送请求
+        let mut protocol_container = global_frame_manager();
+        SerialDriver::write_async(protocol_container.encode(&*frame_guard));
     }
 
-    if path.is_dir() {
-        let mut items = vec![];
-        for entry in fs::read_dir(path).unwrap_or_else(|e| {
-            panic!("Failed to read directory {:?}: {}", path, e);
-        }) {
-            let entry = entry.unwrap();
-            items.push(build_tree(&entry.path()));
-        }
-        FileSystemNode::Directory {
-            name: path.file_name().unwrap_or_default().to_string_lossy().to_string(),
-            items,
-        }
-    } else {
-        let metadata = fs::metadata(path)
-            .unwrap_or_else(|_| panic!("Failed to read file metadata: {:?}", path));
-        FileSystemNode::File {
-            name: path.file_name().unwrap_or_default().to_string_lossy().to_string(),
-            size: metadata.len(),
-        }
+    // ✅ 等待回调数据
+    match timeout(Duration::from_millis(500), rx).await {
+        Ok(Ok(list)) => Ok(list.into_iter().map(|a| a.into()).collect()),
+        Ok(Err(_)) => Err("接收通道被关闭".to_string()),
+        Err(_) => Err("等待超时".to_string()),
     }
 }
-
-#[tauri::command]
-pub fn get_filesystem() -> FileSystemNode {
-    println!("get_filesystem");
-    build_tree(&flash_root())
-}
-
-#[tauri::command]
-pub fn read_file(path: String) -> String {
-
-    let full_path = flash_root().join(path);
-
-    fs::read_to_string(full_path).unwrap_or_default()
-}
-
-
-#[tauri::command]
-pub fn write_file(path: String, content: String) {
-    let full_path = flash_root().join(path);
-    println!("完整路径:{}", full_path.display());
-    println!("写入内容:{}", content);
-    fs::write(full_path, content).unwrap();
-}
-
-
-#[tauri::command]
-pub fn create_file(path: String) {
-    let full_path = flash_root().join(path);
-    fs::write(full_path, "").unwrap();
-}
-
-
-#[tauri::command]
-pub fn delete_file(path: String) {
-    let full_path = flash_root().join(path);
-    if full_path.is_dir() {
-        fs::remove_dir_all(full_path).unwrap();
-    } else {
-        fs::remove_file(full_path).unwrap();
-    }
-}
-
-#[tauri::command]
-pub fn delete_folder(_path: String) {
-
-}
-
-#[tauri::command]
-pub fn create_folder(_path: String) {
-
-}
-
-#[tauri::command]
-pub fn rename_file(_path: String, _new_name: String) {
-    
-}
-

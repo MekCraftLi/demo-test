@@ -2,7 +2,7 @@ const MAX_PAYLOAD: usize = 512;
 const SOF: u16 = 0xAA55;
 
 use crate::driver::cmd;
-use crate::driver::cmd::subprotocol::{FrameType, SubProtocol};
+use crate::driver::cmd::{FrameType, SubProtocol};
 #[derive(Debug, Clone, Default)]
 pub struct MekFrame {
     t_seq: u16,
@@ -95,14 +95,22 @@ impl MekFrame {
                 FrameType::FileWriteAck => {}
                 FrameType::FileDelete => {}
                 FrameType::FileDeleteAck => {}
-                FrameType::RENAME => {}
+                FrameType::Rename => {}
                 FrameType::RenameAck => {}
                 FrameType::DirCreate => {}
                 FrameType::DirCreateAck => {}
                 FrameType::DirDelete => {}
                 FrameType::DirDeleteAck => {}
                 FrameType::DirList => {}
-                FrameType::DirListResp => {}
+                FrameType::DirListResp => {
+                    let frame_container = <cmd::list::ListProtocol as SubProtocol>::instance();
+
+                    let frame_guard = frame_container.lock();
+                    if let Ok(frame) = frame_guard {
+                        frame.parse(payload);
+                    }
+
+                }
                 FrameType::HeartBeat => {}
                 FrameType::Error => {
                     let frame_container = <cmd::err::ErrMessageProtocol as SubProtocol>::instance();
@@ -120,6 +128,7 @@ impl MekFrame {
                 }
             };
             let _ = self.buffer.drain(..7 + payload_len + 2).collect::<Vec<u8>>();
+            println!("完成一帧数据帧解析");
             return (None, self.buffer.len());
         }
         (None, self.buffer.len())

@@ -619,6 +619,6 @@ impl SerialDriver {
             CloseHandle(serial.iocp);
         }
 
-        println!("串口已关闭并释放资源。");
+        println!("串口{}已关闭并释放资源。", serial.port_name);
     }
 }

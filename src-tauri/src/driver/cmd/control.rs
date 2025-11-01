@@ -1,7 +1,7 @@
-use crate::driver::cmd::subprotocol::{CallbackEntry, FrameType, SubProtocol, SubProtocolCallback};
 use bincode::{Error};
 use serde::{Deserialize, Serialize};
 use std::sync::{Arc, Mutex, OnceLock};
+use crate::driver::cmd::{CallbackEntry, FrameType, SubProtocol, SubProtocolCallback};
 
 #[repr(u8)]
 #[derive(Debug, Serialize, Deserialize, Clone, Default, Copy)]
@@ -80,14 +80,18 @@ impl SubProtocol for ControlProtocol {
             sub_payload: payload[3..].to_vec(),
         };
 
-        for cb in self.callbacks.lock().unwrap().iter() {
+
+        let cbs = self.callbacks.lock().unwrap().clone();
+
+
+        for cb in cbs.iter() {
             // 调用回调传参数的时候使用clone()
             (cb.callback)(message.clone());
         }
     }
 
     fn callback_registry(
-        &self,
+        &mut self,
         cb: SubProtocolCallback<Payload>,
     ) -> Box<dyn FnOnce() + Send + Sync + 'static> {
         // 通过创建一个可变引用，对Mutex<T>进行修改

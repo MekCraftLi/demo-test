@@ -12,6 +12,14 @@ use windows::core::w;
 use windows::Win32::Foundation::{HINSTANCE, HWND};
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::UI::WindowsAndMessaging::{CreateWindowExW, DispatchMessageW, GetMessageW, RegisterClassW, TranslateMessage, CW_USEDEFAULT, MSG, WINDOW_EX_STYLE, WNDCLASSW, WS_OVERLAPPEDWINDOW, WS_VISIBLE};
+use crate::command::{
+    shell,
+    file,
+    serial,
+    window,
+};
+use crate::command::file::PendingResponse;
+use crate::globals::{global_app_handle_set};
 
 mod command;
 mod driver;
@@ -27,36 +35,44 @@ pub fn run() {
     let sessions: Sessions = Arc::new(Mutex::new(HashMap::new()));
     let initial_state: command::shell::PtyWriterState = Arc::new(Mutex::new(None));
 
+    // 全局设备变量
+    let device_state = globals::global_device_state().clone();
+
+    // 全局通信队列
+    let pending_resp: PendingResponse = PendingResponse::default();
+
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
         .manage(Mutex::new(None::<command::serial::TaskState>))
         .manage(sessions)
         .manage(initial_state)
+        .manage(device_state) // 全局设备状态管理
+        .manage(pending_resp)
+
         .invoke_handler(tauri::generate_handler![
             /* 设置对前端开放的接口函数 */
-            command::window::create_window,
-            command::window::close_window,
-            command::window::maximize_window,
-            command::window::minimize_window,
-            command::window::reset_window,
-            command::serial::start_serial_simulation,
-            command::serial::start_receive_comm,
-            command::serial::stop_receive_comm,
-            command::file::get_filesystem,
-            command::file::read_file,
-            command::file::write_file,
-            command::file::create_file,
-            command::file::delete_file,
-            command::file::delete_folder,
-            command::file::create_folder,
-            command::file::rename_file,
-            command::shell::is_shell_running,
-            command::shell::stop_shell,
-            command::shell::start_shell,
-            command::shell::send_shell_input,
+            window::create_window,
+            window::close_window,
+            window::maximize_window,
+            window::minimize_window,
+            window::reset_window,
+            serial::start_serial_simulation,
+            serial::start_receive_comm,
+            serial::stop_receive_comm,
+            shell::is_shell_running,
+            shell::stop_shell,
+            shell::start_shell,
+            shell::send_shell_input,
+            file::list_resources,
         ])
         .setup(|app| {
-            let _app_handle = app.handle();
+
+            if let Err(_) = global_app_handle_set(app.handle()) {
+                eprintln!("全局应用句柄设置失败");
+            }
+
+
+
             std::thread::spawn(move || unsafe {
                 let hinstance = GetModuleHandleW(None).unwrap();
                 let hinstance = HINSTANCE(hinstance.0);

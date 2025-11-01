@@ -23,7 +23,7 @@ tauri-plugin-opener = "2"
 serde = { version = "1", features = ["derive"] }
 chrono = "0.4.42"
 serialport = "4.0"
-tokio = "1.47.1"
+tokio = { version = "1.47.1", features = ["time"] }
 tokio-serial = "5.4.5"
 windows = { version = "0.61.3", features = ["Win32_Devices_DeviceAndDriverInstallation", "Win32_Devices_Communication", "Win32_Storage", "Win32_System_IO", "Win32_Storage_FileSystem", "Win32_Security"] }
 crossbeam-channel = "0.5.15"
@@ -31,3 +31,4 @@ crossbeam-queue = "0.3.12"
 num_enum = "0.7.5"
 bincode = "1.0.1"
 rand = "0.8.5"
+time = "0.3.43"
