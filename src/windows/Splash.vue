@@ -202,9 +202,10 @@ async function handleCreateWindow() {
       height: 720,
       width: 1280,
       decorations: false,
+      shadow: false,
       minwidth: 600,
       minheight: 400,
-      url: "http://localhost:1420/main"
+      url: "http://localhost:1420/main/home"
 
     }
   })
@@ -223,12 +224,6 @@ async function handleCloseWindow() {
 <template>
   <div class="windows">
     <div class="noselect">
-      <!--<div class="background"></div>
-      <div class="background-img"><img class="yuzusoft" src="./assets/svg-img/welcome/yuzu-logo.svg"></div>
-      -->
-
-
-
 
       <!-- 隔板与灯光 ------------------------------------------------------------------------------------------------ -->
       <div class="board-and-light">

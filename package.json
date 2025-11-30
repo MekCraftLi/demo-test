@@ -10,6 +10,8 @@
     "tauri": "tauri"
   },
   "dependencies": {
+    "@ant-design/icons-vue": "^7.0.1",
+    "@iconify/vue": "^5.0.0",
     "@tailwindcss/vite": "^4.1.13",
     "@tauri-apps/api": "^2",
     "@tauri-apps/plugin-opener": "^2",
@@ -21,6 +23,7 @@
     "gsap": "^3.13.0",
     "lucide-vue-next": "^0.544.0",
     "motion-v": "^1.7.1",
+    "pinia": "^3.0.4",
     "prismjs": "^1.30.0",
     "tailwindcss": "^4.1.13",
     "three": "^0.180.0",

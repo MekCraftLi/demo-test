@@ -15,11 +15,9 @@ function handlePathBack() {
   breadcrumb.value.deletePathNode();
 }
 
-
 onMounted(() => {
   breadcrumb.value.clearPathNode();
 })
-
 
 
 </script>

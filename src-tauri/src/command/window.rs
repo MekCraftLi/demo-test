@@ -64,10 +64,16 @@ pub async fn create_window(app: AppHandle, opts: WindowOptions) {
     if let (Some(d), Some(s)) = (opts.minwidth, opts.minheight) {
         builder = builder.min_inner_size(d, s);
     }
+
     builder = builder.focused(true);
 
+    builder = builder.transparent(true);
+
     println!("Created window");
-    builder.build().expect("创建窗口失败");
+    let window = builder.build().expect("创建窗口失败");
+
+    /* 让窗口在最上层出现 */
+    window.set_focus().unwrap();
 
 }
 

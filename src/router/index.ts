@@ -9,7 +9,12 @@ import Retrans from "@/components/Retrans.vue";
 import MekShell from "@/components/views/ShellView/MekShell.vue"
 import XTerm from "@/components/views/ShellView/XTerm.vue"
 
-import Home from "@/components/views/ExplorerView/Home.vue"
+
+import MekComm from "@/components/views/MekComm/index.vue"
+import MekCommExplorer from "@/components/views/MekComm/Explorer/index.vue"
+
+
+import Home from "@/components/views/Home/Index.vue"
 import Files from "@/components/views/ExplorerView/Files.vue"
 
 
@@ -22,9 +27,13 @@ const index = createRouter({
             component: Splash,
         },
         {
-            path: '/Main',
+            path: '/main',
             component: Main,
             children: [
+                {
+                    path: 'home',
+                    component: Home,
+                },
                 {
                     path: 'serial',
                     component: SerialTran
@@ -35,7 +44,7 @@ const index = createRouter({
                     children: [
                         {
                             path: 'Home',
-                            component: Home,
+                            component: Files,
                         },
                         {
                             path: 'Files',
@@ -54,6 +63,20 @@ const index = createRouter({
                 {
                     path: 'xterm',
                     component: XTerm
+                },
+                {
+                    path: 'MekComm',
+                    component: MekComm,
+                    children: [
+                        {
+                            path: 'Explorer',
+                            component: MekCommExplorer,
+                        },
+                        {
+                            path: "Forward",
+                            component: Retrans
+                        }
+                    ]
                 }
             ]
         }

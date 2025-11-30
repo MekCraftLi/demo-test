@@ -6,6 +6,7 @@ import Navigation from '../components/Navigation.vue'
 import { OptItem } from '../components/Navigation.vue'
 import {ref} from "vue";
 import {useRouter} from "vue-router";
+import SideBar from '../components/SideBar.vue'
 
 
 
@@ -44,31 +45,115 @@ function onNavSelect(selectedIndex: number) {
 </script>
 
 <template>
-  <Logo style="position: absolute; z-index: 3"/>
-  <TitleBar style="position: absolute; z-index: 2"/>
 
-  <div
-      class="absolute flex h-full w-full flex-col items-center justify-center overflow-hidden rounded-lg border bg-background md:shadow-xl z-0">
-    <ParticlesBg class="absolute inset-0" :quantity="1000" :ease="100" :color="'#000'" :staticity="10" refresh/>
-  </div>
+  <div class="wrap">
+    <div class="move-box"/>
+    <div class="main-box">
+      <div class="sidebar-box">
+        <SideBar style="height: 100%; position: absolute; "/>
+      </div>
+      <div class="trans-zone"></div>
+
+      <div class="display-box">
+        <RouterView />
+      </div>
+    </div>
+
+
+<!--  <Logo style="position: absolute; z-index: 3"/>-->
+<!--  <TitleBar style="position: absolute; z-index: 2"/>-->
+
+<!--  <div-->
+<!--      class="absolute flex h-full w-full flex-col items-center justify-center overflow-hidden rounded-lg border bg-background md:shadow-xl z-0">-->
+<!--    <ParticlesBg class="absolute inset-0" :quantity="1000" :ease="100" :color="'#000'" :staticity="10" refresh/>-->
+<!--  </div>-->
 
 <!--  <SerialTran style="position: absolute; z-index: 1"/>-->
-  <RouterView style="height: 100%; width: 100%; position: absolute;"/>
-  <div class="nav-box">
-    <div class="unfold" @click="toggleNav">
 
-    </div>
-  <Navigation
-      class="nav"
-      :style="`left: ${navLeft}; z-index: 3`"
-      :nav-items="options"
-      @select="onNavSelect"
-  />
+
+
+<!--  <div class="nav-box">-->
+<!--    <div class="unfold" @click="toggleNav">-->
+
+<!--    </div>-->
+<!--  <Navigation-->
+<!--      class="nav"-->
+<!--      :style="`left: ${navLeft}; z-index: 3`"-->
+<!--      :nav-items="options"-->
+<!--      @select="onNavSelect"-->
+<!--  />-->
+<!--  </div>-->
   </div>
 </template>
 
 <style scoped>
 
+.wrap {
+  width: 1280px;
+  height: 720px;
+  transform: translate(-50%, -50%);
+  position: absolute;
+  left: 50%;
+  top: 50%;
+}
+
+.move-box {
+  -webkit-app-region: drag; /* 指定可拖动区域 */
+  background-color: #7695FF;
+  height: 2.5%;
+  width: 100%;
+  top: 0;
+  left: 0;
+  border-radius: 15px;
+  box-shadow: #3a0ca3 5px 5px 5px ;
+
+}
+
+.sidebar-box {
+  position: absolute;
+  height: 100%;
+  width: 100%;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.main-box {
+  position: absolute;
+  height: 97.5%;
+  width: 100%;
+  top: 2.5%;
+  left: 0;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.wrap {
+
+  --dispaly-width: 1150px;
+
+  .trans-zone {
+    position: absolute;
+    height: 100%;
+    width: calc(100% - var(--dispaly-width));
+    left: 0;
+    top: 0;
+    background: linear-gradient(to right, rgba(245, 245, 245, 0) 0%, rgba(245, 245, 245, 1) 70%);
+    border-radius: 20px 0 0 20px;
+    overflow: hidden;
+  }
+
+  .display-box {
+    position: absolute;
+    width: var(--dispaly-width);
+    right: 0;
+    height: 100%;
+    border-radius: 0 20px 20px 0;
+    background-color: #F5F5F5;
+    overflow: hidden;
+  }
+}
 .nav-box{
 
   .unfold {

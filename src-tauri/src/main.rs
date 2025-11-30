@@ -91,8 +91,8 @@ pub fn run() {
                 let _hwnd = CreateWindowExW(
                     WINDOW_EX_STYLE::default(),
                     class_name,
-                    w!("Rust Window Example"),
-                    WS_OVERLAPPEDWINDOW | WS_VISIBLE,
+                    w!("COM Window"),
+                    WS_OVERLAPPEDWINDOW,
                     CW_USEDEFAULT,
                     CW_USEDEFAULT,
                     0,
